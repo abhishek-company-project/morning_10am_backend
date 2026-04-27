@@ -1,0 +1,167 @@
+create a signup api and take (paramater email , username , password , phone)
+check all field are required 
+check number is 10 digit
+and check password lenght is minimum 8 character 
+
+store data in a user object local system ke andar 
+
+
+then creae a api for login (email , password)
+check all field required 
+check this user are exist or not in my user object 
+if exist send response you are login successfully
+if no exist send a response of invalid email or password 
+
+
+var users = [];
+var otpData = [];
+
+
+export const Signup = (req, res) => {
+
+    try {
+
+        const { name, email, password, mobile } = req.body;
+
+        var exist = false;
+        for (var i = 0; i < users.length; i++) {
+            if (users[i].email == email) {
+                exist = true;
+            }
+        }
+
+        if (exist) {
+            res.json({
+                message: "email all ready exist",
+
+            })
+        }
+
+        users.push({ name, email, password, mobile });
+
+        res.json({
+            message: "data submited successfully",
+            data: {
+                name,
+                email,
+                mobile
+            }
+
+        })
+
+    }
+    catch (error) {
+        res.json({
+            message: "server error",
+            error: error.message
+        })
+    }
+
+}
+
+export const Login = (req, res) => {
+
+    try {
+
+        const { email, password } = req.body;
+
+        var not_match = false;
+        for (var i = 0; i < users.length; i++) {
+            if (users[i].email == email && users[i].password == password) {
+                not_match = true;
+            }
+        }
+
+        if (!not_match) {
+            res.json({
+                message: "invalid email or password",
+
+            })
+        }
+
+        res.json({
+            message: "login successfully",
+
+        })
+
+    }
+    catch (error) {
+        res.json({
+            message: "server error",
+            error: error.message
+        })
+    }
+
+}
+
+export const sendOtp = (req, res) => {
+    try {
+        const { sendby, sendfor, sendto } = req.body;
+
+        if (!sendby || !sendfor || !sendto) {
+            res.json({
+                message: "all field are required"
+            })
+        }
+
+        if (sendto != "email" && sendto != "mobile") {
+            res.json({
+                message: "sendto must be email or mobile"
+            })
+        }
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        const mobileRegex = /^(\+91[\-\s]?)?[6-9]\d{9}$/;
+
+        const otp=Math.floor(Math.random()*1000000)
+
+        if (sendto == "email") {
+            if (emailRegex.test(sendby)) {
+                otpData.push({sendby,sendfor,sendto,otp})
+                console.log(otpData)
+                res.json({
+                    message: "otp send successfully to your email",
+                    otp
+                })
+            }
+            else{
+                res.json({
+                    message: "enter valid email"
+                })
+            }
+        }
+
+        if(!mobileRegex.test(sendby)){
+            res.json({
+                    message: "enter valid mobile number"
+                })
+        }
+        otpData.push({sendby,sendfor,sendto,otp})
+        console.log(otpData)
+
+        res.json({
+            message: "otp send successfully to your mobile",
+            otp
+        })
+
+    }
+    catch (error) {
+        res.json({
+            message: "server error",
+            error: error.message
+        })
+    }
+}
+
+
+// sendby: abhi@gmail.com/4245432345
+// otpfor:verfication/forgot
+// sendto:mobile/email
+
+
+// send a otp in response
+
+// verfiy otp
+
+// sendby: abhi@gmail.com/4245432345
+// otpfor:verfication/forgot
+// otp
